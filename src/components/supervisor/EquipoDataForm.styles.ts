@@ -154,5 +154,9 @@ export const styles = StyleSheet.create({
   switchLabel: {
     fontSize: 14,
     fontWeight: '500',
-  }
+  },
+  ayuda: {
+    fontSize: 11,
+    marginTop: 4,
+  },
 });

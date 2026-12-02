@@ -22,6 +22,7 @@ export interface EquipoFormState {
   chasis: string;
   operadorId: string;
   contratista: boolean;
+  codigoEp: string; // "N° Interno" de IMOPAC: solo se guarda si es de contratista
   fuenteDatos: FuenteDatos;
 }
 
@@ -32,6 +33,9 @@ export interface PlantillaEquipo {
   modelo: string;
   tipoMaquina: string;
 }
+
+// Solo los equipos de contratista lo tienen: con el interruptor apagado no se guarda
+export const codigoEpDe = (eq: EquipoFormState) => (eq.contratista ? eq.codigoEp.trim() || null : null);
 
 export const EQUIPO_FORM_INICIAL: EquipoFormState = {
   codigo: '',
@@ -45,6 +49,7 @@ export const EQUIPO_FORM_INICIAL: EquipoFormState = {
   chasis: '',
   operadorId: '',
   contratista: false,
+  codigoEp: '',
   fuenteDatos: 'NUEVO',
 };
 
@@ -335,6 +340,22 @@ export const EquipoDataForm: React.FC<Props> = ({
             thumbColor={state.contratista ? theme.primary : '#f4f3f4'}
           />
         </View>
+
+        {state.contratista && (
+          <View style={styles.fieldFull}>
+            <Text style={[styles.label, { color: theme.textSecondary }]}>CÓDIGO EN EP</Text>
+            <TextInput
+              style={[styles.input, { backgroundColor: theme.cardAlt, color: theme.text, borderColor: theme.border }]}
+              value={state.codigoEp}
+              onChangeText={(v) => updateField('codigoEp', v)}
+              autoCapitalize="characters"
+              maxLength={50}
+              placeholder="Opcional"
+              placeholderTextColor={theme.textTertiary}
+            />
+            <Text style={[styles.ayuda, { color: theme.textTertiary }]}>N° Interno con que IMOPAC identifica este equipo.</Text>
+          </View>
+        )}
       </View>
     </View>
   );

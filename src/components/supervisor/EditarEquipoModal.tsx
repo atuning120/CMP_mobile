@@ -11,7 +11,7 @@ import { type FichaMaquinaApi } from '../../services/flotaService';
 import { type AccionPreparada, cerrarTurnoJefe, DETALLE_SIN_SENAL, editarMaquinaJefe, nuevaAccion } from '../../services/accionesJefe';
 import { CierreTurnoCampos, leerHorometro } from './CierreTurnoCampos';
 import { RegresoEstimadoChips, regresoDesdeAhora } from './RegresoEstimadoChips';
-import { EQUIPO_FORM_INICIAL, EquipoDataForm, EquipoFormState } from './EquipoDataForm';
+import { codigoEpDe, EQUIPO_FORM_INICIAL, EquipoDataForm, EquipoFormState } from './EquipoDataForm';
 import { SearchableSelect } from '../common/SearchableSelect';
 import { MOTIVOS_EDICION } from '../../constants/motivosJefeTurno';
 import { styles } from './EditarEquipoModal.styles';
@@ -38,6 +38,7 @@ const aFormulario = (maquina: MaquinaFlota): EquipoFormState => ({
   horometro: String(maquina.horometroActual),
   chasis: maquina.numeroChasis ?? '',
   contratista: maquina.esContratista,
+  codigoEp: maquina.codigoEp ?? '',
   operadorId: maquina.idOperadorAsignado === null ? '' : String(maquina.idOperadorAsignado),
 });
 
@@ -52,6 +53,7 @@ const huella = (eq: EquipoFormState, estado: EstadoMaquina) =>
     eq.anio,
     eq.chasis.trim(),
     eq.contratista,
+    (codigoEpDe(eq) ?? '').toUpperCase(),
     eq.operadorId,
     estado,
   ]);
@@ -66,6 +68,7 @@ const aFicha = (eq: EquipoFormState): FichaMaquinaApi => ({
   patente: eq.patente.trim() || null,
   numeroChasis: eq.chasis.trim() || null,
   esContratista: eq.contratista,
+  codigoEp: codigoEpDe(eq),
   idOperador: eq.operadorId ? Number(eq.operadorId) : null,
 });
 
@@ -196,6 +199,7 @@ export const EditarEquipoModal: React.FC<Props> = ({ visible, onClose, maquina, 
           ...(cambios.anio !== undefined ? { anio: cambios.anio } : {}),
           ...(cambios.numeroChasis !== undefined ? { numeroChasis: cambios.numeroChasis } : {}),
           ...(cambios.esContratista !== undefined ? { esContratista: cambios.esContratista } : {}),
+          ...(cambios.codigoEp !== undefined ? { codigoEp: cambios.codigoEp?.toUpperCase() ?? null } : {}),
           ...(cambios.idOperador !== undefined ? { idOperadorAsignado: cambios.idOperador, operadorAsignado: operador?.nombre ?? null } : {}),
           ...(cambiaEstado
             ? {

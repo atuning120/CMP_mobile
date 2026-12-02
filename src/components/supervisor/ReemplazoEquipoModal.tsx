@@ -6,7 +6,7 @@ import { AlertTriangle, CheckCircle, ClipboardList, ListChecks, PlusCircle, Refr
 import { darkTheme, lightTheme } from '../../constants/theme';
 import { MOTIVOS_REEMPLAZO } from '../../constants/motivosJefeTurno';
 import { presentacionEstado } from '../../constants/estadosMaquina';
-import { EQUIPO_FORM_INICIAL, EquipoDataForm, EquipoFormState } from './EquipoDataForm';
+import { codigoEpDe, EQUIPO_FORM_INICIAL, EquipoDataForm, EquipoFormState } from './EquipoDataForm';
 import { OperadorSelect } from './OperadorSelect';
 import { SegmentedControl } from './SegmentedControl';
 import { useModelosMaquina } from '../../hooks/useModelosMaquina';
@@ -153,6 +153,7 @@ export const ReemplazoEquipoModal: React.FC<Props> = ({ maquina, onClose, onReem
                 numeroChasis: nueva.chasis.trim() || null,
                 horometroInicial: Number(nueva.horometro),
                 esContratista: nueva.contratista,
+                codigoEp: codigoEpDe(nueva),
               },
             }),
         idOperador: operadorId ? Number(operadorId) : null,

@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, useColorScheme, TextInput, ActivityIndica
 import { AppBottomSheetModal } from '../common/AppBottomSheetModal';
 import { PlusCircle, CheckCircle, Truck, ClipboardList, AlertTriangle } from 'lucide-react-native';
 import { darkTheme, lightTheme } from '../../constants/theme';
-import { EQUIPO_FORM_INICIAL, EquipoDataForm, EquipoFormState } from './EquipoDataForm';
+import { codigoEpDe, EQUIPO_FORM_INICIAL, EquipoDataForm, EquipoFormState } from './EquipoDataForm';
 import { useModelosMaquina } from '../../hooks/useModelosMaquina';
 import { useOpcionesMaquina } from '../../hooks/useOpcionesMaquina';
 import { useOperadoresAsignables } from '../../hooks/useOperadoresAsignables';
@@ -33,6 +33,7 @@ const aCrearMaquina = (eq: EquipoFormState) => ({
   numeroChasis: eq.chasis.trim() || null,
   horometroInicial: Number(eq.horometro),
   esContratista: eq.contratista,
+  codigoEp: codigoEpDe(eq),
   idOperador: eq.operadorId ? Number(eq.operadorId) : null,
 });
 
