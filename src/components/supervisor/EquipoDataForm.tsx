@@ -343,7 +343,7 @@ export const EquipoDataForm: React.FC<Props> = ({
 
         {state.contratista && (
           <View style={styles.fieldFull}>
-            <Text style={[styles.label, { color: theme.textSecondary }]}>CÓDIGO EN EP</Text>
+            <Text style={[styles.label, { color: theme.textSecondary }]}>CÓDIGO INTERNO IMOPAC</Text>
             <TextInput
               style={[styles.input, { backgroundColor: theme.cardAlt, color: theme.text, borderColor: theme.border }]}
               value={state.codigoEp}
