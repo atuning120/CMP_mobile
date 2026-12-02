@@ -35,6 +35,7 @@ const NOMBRE_CAMPO: Record<string, string> = {
   patente: 'patente',
   numeroChasis: 'chasis',
   esContratista: 'contratista',
+  codigoEp: 'código en EP',
   idOperador: 'operador',
 };
 

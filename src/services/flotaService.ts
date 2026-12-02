@@ -18,6 +18,7 @@ export interface MaquinaFlotaApi {
   anio: number | null;
   numeroChasis: string | null;
   esContratista: boolean;
+  codigoEp?: string | null; // equipo de contratista: "N° Interno" con que IMOPAC lo identifica en el EP (ausente en un Backend anterior)
   operadorAsignado: { idOperador: number; nombre: string } | null; // a cargo de la máquina
   operadorActual: string | null; // con turno en curso
   idTurnoActual?: number | null; // ese turno (ausente en un Backend anterior)
@@ -54,6 +55,7 @@ export interface CrearMaquinaApi {
   numeroChasis: string | null;
   horometroInicial: number;
   esContratista: boolean;
+  codigoEp?: string | null; // solo se guarda si es de contratista
   idOperador: number | null;
   motivo: string;
   observacion: string | null;
@@ -75,6 +77,7 @@ export interface FichaMaquinaApi {
   patente: string | null;
   numeroChasis: string | null;
   esContratista: boolean;
+  codigoEp: string | null; // el Backend lo borra si deja de ser de contratista
   idOperador: number | null; // null deja la máquina sin operador
 }
 

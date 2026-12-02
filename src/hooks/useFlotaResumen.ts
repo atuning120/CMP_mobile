@@ -17,6 +17,7 @@ export interface MaquinaFlota {
   anio: number | null;
   numeroChasis: string | null;
   esContratista: boolean;
+  codigoEp: string | null; // solo en equipos de contratista
   estado: EstadoMaquina;
   // Motivo del estado actual (si no está operativa)
   motivoEstado: string | null;
@@ -60,7 +61,7 @@ const DEBOUNCE_BUSQUEDA_MS = 300;
 const CLAVE_CACHE = 'flota';
 
 const textoBusqueda = (m: MaquinaFlota) =>
-  [m.codigo, m.patente, m.marcaModelo, m.operadorAsignado, m.operadorEnTurno, m.zonaActual].filter(Boolean).join(' ');
+  [m.codigo, m.patente, m.codigoEp, m.marcaModelo, m.operadorAsignado, m.operadorEnTurno, m.zonaActual].filter(Boolean).join(' ');
 
 const leerFlotaGuardada = async (busqueda: string) => {
   const guardada = await leerConsulta<MaquinaFlotaApi[]>(CLAVE_CACHE).catch(() => null);
@@ -85,6 +86,7 @@ export const mapMaquinaFlota = (maquina: MaquinaFlotaApi): MaquinaFlota => ({
   anio: maquina.anio,
   numeroChasis: maquina.numeroChasis,
   esContratista: maquina.esContratista,
+  codigoEp: maquina.codigoEp ?? null,
   estado: presentacionEstado(maquina.estado).valor,
   // Motivo con que pasó a su estado actual (y su observación, si la hay)
   motivoEstado: maquina.motivoEstado
@@ -134,6 +136,7 @@ export const vistaDeNueva = (id: number, datos: CrearMaquinaApi, operadorAsignad
   anio: datos.anio,
   numeroChasis: datos.numeroChasis,
   esContratista: datos.esContratista,
+  codigoEp: datos.esContratista ? (datos.codigoEp ?? '').trim().toUpperCase() || null : null,
   estado: 'ACTIVA',
   motivoEstado: null,
   sinAsignar: datos.idOperador === null,
