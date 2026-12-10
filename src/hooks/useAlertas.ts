@@ -8,7 +8,7 @@ import { ElementoPaginado, PaginaLista, useListaPaginada } from './useListaPagin
 type PaginaAlertasLista = PaginaLista<Alerta> & { activas: number };
 
 /**
- * Alertas de turno paginadas, por tipo y por atención; `activas` (turnos abiertos hace más de 10 h) no depende del rango.
+ * Alertas paginadas (de turno y de batería baja de los GPS), por tipo y por atención; `activas` no depende del rango.
  * Las atenciones hechas sin señal se muestran en su alerta hasta que llegan al Backend; entonces se recarga la lista.
  */
 export const useAlertas = (filtro: FiltroAlertas, estado: EstadoAtencion, rango: RangoHistorial) => {

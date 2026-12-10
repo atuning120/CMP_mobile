@@ -23,7 +23,7 @@ import { emitirCambioDatos } from '../sync/eventos';
 import { refrescarContadores, solicitarSincronizacion } from '../sync/syncEngine';
 import { ErrorParaUsuario } from '../utils/errores';
 import { ApiError } from './apiClient';
-import { atenderAlerta, regularizarHorometro, type Alerta, type AtencionAlerta } from './alertasService';
+import { atenderAlerta, regularizarHorometro, sujetoAlerta, type Alerta, type AtencionAlerta } from './alertasService';
 import { leerOperadorCache, leerSesion } from './authStorage';
 import {
   cerrarTurnoDeMaquina,
@@ -142,7 +142,7 @@ export const atenderAlertaJefe = async (alerta: Alerta, comentario: string, acci
         comentario,
         atencionesVistas,
         autor: await nombreAutor(),
-        resumen: `${alerta.operador} en ${alerta.maquina.nombre}`,
+        resumen: sujetoAlerta(alerta, ' en '),
       },
     },
     () => atenderAlerta(alerta.id, comentario, accion.idCliente, atencionesVistas),
@@ -171,7 +171,7 @@ export const regularizarHorometroJefe = async (alerta: Alerta, horometroFinal: n
         horometroFinal,
         comentario,
         autor: await nombreAutor(),
-        resumen: `${alerta.operador} en ${alerta.maquina.nombre}`,
+        resumen: sujetoAlerta(alerta, ' en '),
       },
     },
     () => regularizarHorometro(alerta.id, horometroFinal, comentario, accion.idCliente),

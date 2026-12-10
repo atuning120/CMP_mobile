@@ -4,7 +4,7 @@ import { Timer } from 'lucide-react-native';
 import { darkTheme, lightTheme } from '../../constants/theme';
 import { AppBottomSheetModal } from '../common/AppBottomSheetModal';
 import { useAccionUnica } from '../../hooks/useAccionUnica';
-import { LARGO_MAXIMO_COMENTARIO, type Alerta, type AtencionAlerta } from '../../services/alertasService';
+import { LARGO_MAXIMO_COMENTARIO, sujetoAlerta, type Alerta, type AtencionAlerta } from '../../services/alertasService';
 import { type AccionPreparada, nuevaAccion, regularizarHorometroJefe } from '../../services/accionesJefe';
 import { mensajeDeError } from '../../utils/errores';
 import { leerHorometro } from './CierreTurnoCampos';
@@ -39,8 +39,8 @@ export const RegularizarHorometroModal: React.FC<Props> = ({ alerta, onClose, on
   // El mismo UUID y fecha en cada reintento de este modal
   const accion = useRef<AccionPreparada | null>(null);
 
-  const inicial = alerta?.turno.horometroInicial ?? 0;
-  const siguiente = alerta?.turno.horometroSiguiente ?? null;
+  const inicial = alerta?.turno?.horometroInicial ?? 0;
+  const siguiente = alerta?.turno?.horometroSiguiente ?? null;
   // Un turno siguiente con un inicial menor que este tiene un error de tipeo: no sirve como sugerencia ni como máximo
   const maximo = siguiente !== null && siguiente >= inicial ? siguiente : null;
   const horometro = horometroEscrito ?? (maximo !== null ? String(maximo) : '');
@@ -110,7 +110,7 @@ export const RegularizarHorometroModal: React.FC<Props> = ({ alerta, onClose, on
       visible={alerta !== null}
       onClose={cerrar}
       title="Regularizar horómetro"
-      subtitle={alerta ? `${alerta.operador} · ${alerta.maquina.nombre}` : undefined}
+      subtitle={alerta ? sujetoAlerta(alerta, ' · ') : undefined}
       icon={<Timer size={22} color={theme.primary} />}
       footer={footer}
     >

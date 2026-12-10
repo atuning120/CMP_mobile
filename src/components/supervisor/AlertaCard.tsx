@@ -1,6 +1,20 @@
 import React from 'react';
 import { Text, TouchableOpacity, View, useColorScheme } from 'react-native';
-import { AlarmClockOff, AlertTriangle, CheckCircle, Clock, CloudOff, CloudUpload, Layers, MapPin, MessageSquarePlus, Timer, Wrench } from 'lucide-react-native';
+import {
+  AlarmClockOff,
+  AlertTriangle,
+  BatteryLow,
+  CheckCircle,
+  Clock,
+  CloudOff,
+  CloudUpload,
+  Layers,
+  MapPin,
+  MessageSquarePlus,
+  Satellite,
+  Timer,
+  Wrench,
+} from 'lucide-react-native';
 import { darkTheme, lightTheme, ThemeColors } from '../../constants/theme';
 import { faltaHorometroFinal, type Alerta, type AtencionAlerta } from '../../services/alertasService';
 import { formatearDuracion, formatearFecha } from '../../utils/historialFechas';
@@ -52,35 +66,109 @@ const minutosEntre = (desde: string, hasta: string | null) =>
 // "Mantención / Falla Mecánica Inesperada" -> "Falla Mecánica Inesperada": la categoría ya la dice el tipo de alerta
 const nombreEstadoSinCategoria = (nombre: string) => nombre.replace(/^[^/]+\/\s*/, '');
 
-// Misma tarjeta que el historial: icono, quién y qué máquina, una etiqueta con el estado y los datos del turno
-export const AlertaCard: React.FC<Props> = ({ alerta, onAtender, onRegularizar, onDescartarPendiente }) => {
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
-  const { turno } = alerta;
+// Con esto o menos la alerta de batería baja va en rojo: el GPS está por apagarse (igual que el panel web)
+const BATERIA_CRITICA = 10;
+
+// Lo que cambia según el tipo: icono, color, si sigue activa, la frase sobre quién y qué máquina, la etiqueta y el dato
+// de abajo (inicio del turno o de la jornada, o el GPS)
+interface Descripcion {
+  Icono: typeof AlertTriangle;
+  peligro: boolean;
+  activa: boolean;
+  frase: React.ReactNode;
+  etiqueta: string;
+  dato: { Icono: typeof AlertTriangle; texto: string } | null;
+}
+
+// GPS con batería baja: no tiene turno ni operador; sigue activa mientras no lo carguen o lo saquen de la máquina
+const describirBateria = (alerta: Alerta, gps: NonNullable<Alerta['gps']>): Descripcion => {
+  const activa = !gps.fin;
+  const actual = gps.bateriaActual ?? gps.bateria;
+  return {
+    Icono: BatteryLow,
+    peligro: activa && actual <= BATERIA_CRITICA,
+    activa,
+    frase: 'Batería baja en el GPS de ',
+    etiqueta: activa
+      ? `${actual} % · cárgalo antes de que se apague`
+      : `Bajó a ${gps.bateria} % · terminó tras ${formatearDuracion(minutosEntre(alerta.fecha, gps.fin))}`,
+    dato: { Icono: Satellite, texto: `GPS ${gps.imei}` },
+  };
+};
+
+const describirTurno = (alerta: Alerta, turno: NonNullable<Alerta['turno']>): Descripcion => {
   const esCierreAutomatico = alerta.tipo === 'CIERRE_AUTOMATICO';
   const jornada = alerta.tipo === 'JORNADA_EXTENDIDA' ? (alerta.jornada ?? null) : null;
   // Mantención o falla que marcó el operador (en rojo en el mapa web)
   const detencion = alerta.tipo === 'MANTENCION' ? (alerta.detencion ?? null) : null;
   // Turno o jornada extendidos que siguen abiertos, o máquina que sigue detenida: las alertas que todavía requieren acción
   const activa = detencion ? turno.estado === 'EN_CURSO' && !detencion.fin : !esCierreAutomatico && turno.estado === 'EN_CURSO';
-  const acento = esCierreAutomatico || detencion ? theme.danger : theme.warning;
-  const Icono = detencion ? Wrench : esCierreAutomatico ? AlarmClockOff : jornada ? Layers : AlertTriangle;
   const duracion = formatearDuracion(minutosEntre(turno.horaInicio, turno.horaTermino));
+  const operador = <Text style={styles.actor}>{alerta.operador}</Text>;
+
+  return {
+    Icono: detencion ? Wrench : esCierreAutomatico ? AlarmClockOff : jornada ? Layers : AlertTriangle,
+    peligro: esCierreAutomatico || !!detencion,
+    activa,
+    frase: detencion ? (
+      <>
+        {operador} reportó {nombreEstadoSinCategoria(detencion.estado)} en{' '}
+      </>
+    ) : esCierreAutomatico ? (
+      <>Se cerró automáticamente el turno de {operador} en </>
+    ) : jornada ? (
+      <>
+        {operador} {activa ? 'lleva más de 10 h' : 'superó las 10 h'} de jornada sumando turnos; ahora en{' '}
+      </>
+    ) : (
+      <>
+        {operador} {activa ? 'lleva más de 10 h' : 'superó las 10 h'} de turno en{' '}
+      </>
+    ),
+    etiqueta: detencion
+      ? `Detenida ${activa ? 'hace ' : ''}${formatearDuracion(minutosEntre(detencion.inicio, detencion.fin))}`
+      : esCierreAutomatico
+      ? `Cierre automático tras ${duracion} · posible olvido de cierre`
+      : jornada
+        ? `${formatearDuracion(jornada.horas * 60)} en ${jornada.turnos} turnos${activa ? ' y sigue trabajando' : ''}`
+        : activa
+        ? `Turno abierto hace ${duracion}`
+        : `Turno de ${duracion}${turno.estado === 'CERRADO_AUTO' ? ' · se cerró automáticamente' : ''}`,
+    dato: {
+      Icono: Clock,
+      texto: jornada ? `Jornada desde ${formatearFecha(jornada.inicio)}` : `Inicio ${formatearFecha(turno.horaInicio)}`,
+    },
+  };
+};
+
+// Una alerta que esta versión no sabe mostrar (de un Backend más nuevo): solo la máquina y la fecha
+const describirOtra = (): Descripcion => ({
+  Icono: AlertTriangle,
+  peligro: false,
+  activa: false,
+  frase: 'Alerta en ',
+  etiqueta: 'Revísala en el panel web',
+  dato: null,
+});
+
+const describir = (alerta: Alerta): Descripcion =>
+  alerta.tipo === 'BATERIA_BAJA' && alerta.gps
+    ? describirBateria(alerta, alerta.gps)
+    : alerta.turno
+    ? describirTurno(alerta, alerta.turno)
+    : describirOtra();
+
+// Misma tarjeta que el historial: icono, quién y qué máquina, una etiqueta con el estado y los datos del turno
+export const AlertaCard: React.FC<Props> = ({ alerta, onAtender, onRegularizar, onDescartarPendiente }) => {
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
+  const { Icono, peligro, activa, frase, etiqueta, dato } = describir(alerta);
+  const acento = peligro ? theme.danger : theme.warning;
   const ubicacion = [alerta.area, alerta.zona].filter(Boolean).join(' · ');
   // La primera atención es quién la atendió; las siguientes, notas posteriores
   const [atencion, ...notas] = alerta.atenciones ?? [];
   // No se ofrece de nuevo si ya hay una regularización hecha sin señal esperando en la cola
   const puedeRegularizar = faltaHorometroFinal(alerta) && !alerta.atenciones?.some((a) => a.pendiente?.regularizacion);
-
-  const etiqueta = detencion
-    ? `Detenida ${activa ? 'hace ' : ''}${formatearDuracion(minutosEntre(detencion.inicio, detencion.fin))}`
-    : esCierreAutomatico
-    ? `Cierre automático tras ${duracion} · posible olvido de cierre`
-    : jornada
-      ? `${formatearDuracion(jornada.horas * 60)} en ${jornada.turnos} turnos${activa ? ' y sigue trabajando' : ''}`
-      : activa
-      ? `Turno abierto hace ${duracion}`
-      : `Turno de ${duracion}${turno.estado === 'CERRADO_AUTO' ? ' · se cerró automáticamente' : ''}`;
 
   return (
     <View
@@ -96,29 +184,12 @@ export const AlertaCard: React.FC<Props> = ({ alerta, onAtender, onRegularizar, 
 
       <View style={styles.cuerpo}>
         <Text style={[styles.titulo, { color: theme.text }]}>
-          {detencion ? (
-            <>
-              <Text style={styles.actor}>{alerta.operador}</Text> reportó {nombreEstadoSinCategoria(detencion.estado)} en{' '}
-            </>
-          ) : esCierreAutomatico ? (
-            <>
-              Se cerró automáticamente el turno de <Text style={styles.actor}>{alerta.operador}</Text> en{' '}
-            </>
-          ) : jornada ? (
-            <>
-              <Text style={styles.actor}>{alerta.operador}</Text> {activa ? 'lleva más de 10 h' : 'superó las 10 h'} de jornada sumando
-              turnos; ahora en{' '}
-            </>
-          ) : (
-            <>
-              <Text style={styles.actor}>{alerta.operador}</Text> {activa ? 'lleva más de 10 h' : 'superó las 10 h'} de turno en{' '}
-            </>
-          )}
+          {frase}
           <Text style={[styles.maquina, { color: acento }]}>{alerta.maquina.nombre}</Text>
         </Text>
 
         <View style={[styles.motivo, styles.motivoConIcono, { backgroundColor: acento + '14', borderColor: acento + '40' }]}>
-          <Timer size={12} color={acento} />
+          {alerta.tipo === 'BATERIA_BAJA' ? <BatteryLow size={12} color={acento} /> : <Timer size={12} color={acento} />}
           <Text style={[styles.motivoTexto, { color: acento }]}>{activa ? `Activa · ${etiqueta}` : etiqueta}</Text>
         </View>
 
@@ -129,12 +200,12 @@ export const AlertaCard: React.FC<Props> = ({ alerta, onAtender, onRegularizar, 
               <Text style={[styles.metaTexto, { color: theme.textSecondary }]} numberOfLines={1}>{ubicacion}</Text>
             </View>
           )}
-          <View style={styles.metaItem}>
-            <Clock size={12} color={theme.textTertiary} />
-            <Text style={[styles.metaTexto, { color: theme.textSecondary }]}>
-              {jornada ? `Jornada desde ${formatearFecha(jornada.inicio)}` : `Inicio ${formatearFecha(turno.horaInicio)}`}
-            </Text>
-          </View>
+          {!!dato && (
+            <View style={styles.metaItem}>
+              <dato.Icono size={12} color={theme.textTertiary} />
+              <Text style={[styles.metaTexto, { color: theme.textSecondary }]}>{dato.texto}</Text>
+            </View>
+          )}
         </View>
 
         {!!atencion && (

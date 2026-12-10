@@ -15,7 +15,7 @@ import { Area, FotoCapturada, IniciarTurnoDatos, ZonaTrabajo } from '../../types
 import { useAccionUnica } from '../../hooks/useAccionUnica';
 import { vibrar } from '../../services/retroalimentacion';
 import { horometroMinimoInicial } from '../../services/operacionesTurno';
-import { formatearHorometro } from '../../utils/validacionHorometro';
+import { formatearHorometro, leerHorometro, mascaraHorometro } from '../../utils/validacionHorometro';
 import { mensajeDeError } from '../../utils/errores';
 
 interface Props {
@@ -78,21 +78,7 @@ export const StartShiftModal: React.FC<Props> = ({ visible, onClose, onConfirm }
   if (!visible && preseleccion !== null) setPreseleccion(null);
 
   const handleHorometroChange = (text: string) => {
-    let formattedText = text.replace(',', '.');
-    formattedText = formattedText.replace(/[^0-9.]/g, '');
-    const parts = formattedText.split('.');
-    if (parts.length > 2) {
-      formattedText = parts[0] + '.' + parts.slice(1).join('');
-    }
-    if (formattedText.includes('.')) {
-      const [entero, decimal] = formattedText.split('.');
-      formattedText = `${entero}.${decimal.slice(0, 1)}`;
-    }
-    const numericValue = parseFloat(formattedText);
-    if (!isNaN(numericValue) && numericValue >= 1000000) {
-      return;
-    }
-    setHorometro(formattedText);
+    setHorometro((anterior) => mascaraHorometro(text, anterior));
   };
 
   // El horómetro no retrocede: el inicial debe ser mayor o igual al último final registrado de la máquina.
@@ -113,7 +99,7 @@ export const StartShiftModal: React.FC<Props> = ({ visible, onClose, onConfirm }
   }, [maquinaElegida]);
   const minimoVigente = minimo && minimo.idMaquina === selectedMaquina ? minimo.valor : null;
 
-  const numericHorometro = parseFloat(horometro);
+  const numericHorometro = leerHorometro(horometro);
   const horometroMenor = minimoVigente !== null && !isNaN(numericHorometro) && numericHorometro < minimoVigente;
   const canSubmit =
     selectedMaquina !== null &&
@@ -304,7 +290,7 @@ export const StartShiftModal: React.FC<Props> = ({ visible, onClose, onConfirm }
             value={horometro}
             onChangeText={handleHorometroChange}
             keyboardType="decimal-pad"
-            placeholder="0.0"
+            placeholder="0,0"
             placeholderTextColor={theme.textTertiary}
           />
           <Text style={{ color: theme.textSecondary, fontSize: 18, fontWeight: '700' }}>hrs</Text>
