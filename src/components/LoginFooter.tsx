@@ -10,10 +10,6 @@ export const LoginFooter: React.FC = () => {
 
   return (
     <View style={[styles.footer, { borderTopColor: theme.border }]}>
-      <View style={styles.footerRow}>
-        <ShieldCheck size={14} color={theme.primary} />
-        <Text style={[styles.footerText, { color: theme.textSecondary }]}>Gestión de Riesgo en los Procesos (GRP)</Text>
-      </View>
       <Text style={[styles.footerText, { color: theme.textSecondary }]}>Mina Los Colorados · CMP</Text>
     </View>
   );
