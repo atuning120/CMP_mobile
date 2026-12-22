@@ -212,7 +212,7 @@ export const EquipoDataForm: React.FC<Props> = ({
               value={state.codigo}
               onChangeText={(v) => updateField('codigo', v)}
               autoCapitalize="characters"
-              placeholder="Ej. CAEX-206"
+              placeholder="Ej. CF-206"
               placeholderTextColor={theme.textTertiary}
             />
           </View>

@@ -4,7 +4,7 @@ import { CheckCircle, MessageSquarePlus } from 'lucide-react-native';
 import { darkTheme, lightTheme } from '../../constants/theme';
 import { AppBottomSheetModal } from '../common/AppBottomSheetModal';
 import { useAccionUnica } from '../../hooks/useAccionUnica';
-import { LARGO_MAXIMO_COMENTARIO, type Alerta, type AtencionAlerta } from '../../services/alertasService';
+import { LARGO_MAXIMO_COMENTARIO, sujetoAlerta, type Alerta, type AtencionAlerta } from '../../services/alertasService';
 import { type AccionPreparada, atenderAlertaJefe, nuevaAccion } from '../../services/accionesJefe';
 import { styles } from './AtenderAlertaModal.styles';
 import { mensajeDeError } from '../../utils/errores';
@@ -92,7 +92,7 @@ export const AtenderAlertaModal: React.FC<Props> = ({ alerta, onClose, onAtendid
       visible={alerta !== null}
       onClose={cerrar}
       title={esNota ? 'Agregar nota' : 'Atender alerta'}
-      subtitle={alerta ? `${alerta.operador} · ${alerta.maquina.nombre}` : undefined}
+      subtitle={alerta ? sujetoAlerta(alerta, ' · ') : undefined}
       icon={esNota ? <MessageSquarePlus size={22} color={theme.primary} /> : <CheckCircle size={22} color={theme.success} />}
       footer={footer}
     >

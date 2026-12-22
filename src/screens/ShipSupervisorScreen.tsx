@@ -7,7 +7,7 @@ import { darkTheme, lightTheme } from '../constants/theme';
 import { LoginHeader } from '../components/LoginHeader';
 import { LoginFooter } from '../components/LoginFooter';
 import { TurnoSummaryDropdown } from '../components/workzone/TurnoSummaryDropdown';
-import { Truck, History, ShieldAlert, AlertTriangle, LayoutList, UserRound, AlarmClockOff, CheckCircle, CircleDashed, Layers, Wrench } from 'lucide-react-native';
+import { Truck, History, ShieldAlert, AlertTriangle, LayoutList, UserRound, AlarmClockOff, CheckCircle, CircleDashed, Layers, Wrench, BatteryLow } from 'lucide-react-native';
 import { FleetSearchBar } from '../components/supervisor/FleetSearchBar';
 import { FleetFilterChips, FilterOption } from '../components/supervisor/FleetFilterChips';
 import { MachineFleetCard } from '../components/supervisor/MachineFleetCard';
@@ -62,18 +62,20 @@ const FILTROS_HISTORIAL = [
 ] as const satisfies readonly { valor: FiltroHistorialUI; icono: unknown }[];
 const FILTRO_HISTORIAL_API: Record<FiltroHistorialUI, FiltroHistorial> = { Todo: 'TODO', Turnos: 'TURNOS', Flota: 'FLOTA' };
 
-type FiltroAlertasUI = 'Todas' | '+10 horas' | 'Cierre auto' | 'Mantención';
+type FiltroAlertasUI = 'Todas' | '+10 horas' | 'Cierre auto' | 'Mantención' | 'Batería';
 const FILTROS_ALERTAS = [
   { valor: 'Todas', icono: ShieldAlert },
   { valor: '+10 horas', icono: AlertTriangle },
   { valor: 'Cierre auto', icono: AlarmClockOff },
   { valor: 'Mantención', icono: Wrench },
+  { valor: 'Batería', icono: BatteryLow },
 ] as const satisfies readonly { valor: FiltroAlertasUI; icono: unknown }[];
 const FILTRO_ALERTAS_API: Record<FiltroAlertasUI, FiltroAlertas> = {
   Todas: 'TODO',
   '+10 horas': 'EXTENDIDOS',
   'Cierre auto': 'CIERRES_AUTOMATICOS',
   Mantención: 'MANTENCIONES',
+  Batería: 'BATERIAS',
 };
 // Si alguien ya atendió la alerta
 type EstadoAtencionUI = 'Cualquiera' | 'Pendientes' | 'Atendidas';
@@ -446,7 +448,7 @@ export const ShipSupervisorScreen = () => {
         alerta={alertaARegularizar}
         onClose={() => setAlertaARegularizar(null)}
         onRegularizado={(idAlerta, atenciones, horometroFinal) => {
-          alertas.actualizar(idAlerta, (a) => ({ ...a, atenciones, turno: { ...a.turno, horometroFinal } }));
+          alertas.actualizar(idAlerta, (a) => ({ ...a, atenciones, turno: a.turno && { ...a.turno, horometroFinal } }));
           // La acción queda en la bitácora: aparece en el historial
           historial.refetch();
         }}

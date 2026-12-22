@@ -9,7 +9,7 @@ import { calcularDesgloseHoras, formatearHoras } from '../../utils/desgloseHoras
 import { FOTOS_HABILITADAS } from '../../constants/features';
 import { useAccionUnica } from '../../hooks/useAccionUnica';
 import { vibrar } from '../../services/retroalimentacion';
-import { formatearHorometro, revisarHorometroFinal } from '../../utils/validacionHorometro';
+import { formatearHorometro, leerHorometro, mascaraHorometro, revisarHorometroFinal } from '../../utils/validacionHorometro';
 import { mensajeDeError } from '../../utils/errores';
 
 interface Props {
@@ -51,25 +51,11 @@ export const EndShiftModal: React.FC<Props> = ({ visible, onClose, onConfirm, tu
   );
 
   const handleHorometroChange = (text: string) => {
-    let formattedText = text.replace(',', '.');
-    formattedText = formattedText.replace(/[^0-9.]/g, '');
-    const parts = formattedText.split('.');
-    if (parts.length > 2) {
-      formattedText = parts[0] + '.' + parts.slice(1).join('');
-    }
-    if (formattedText.includes('.')) {
-      const [entero, decimal] = formattedText.split('.');
-      formattedText = `${entero}.${decimal.slice(0, 1)}`;
-    }
-    const numericValue = parseFloat(formattedText);
-    if (!isNaN(numericValue) && numericValue >= 1000000) {
-      return;
-    }
-    setHorometro(formattedText);
+    setHorometro((anterior) => mascaraHorometro(text, anterior));
     setConfirmando(false);
   };
 
-  const numericHorometro = parseFloat(horometro);
+  const numericHorometro = leerHorometro(horometro);
   const revision = turno
     ? revisarHorometroFinal(horometro, turno.horometroInicial, turno.fechaInicio, ahora, (desglose?.efectivasMs ?? 0) / 3_600_000)
     : ({ tipo: 'vacio' } as const);
@@ -226,7 +212,7 @@ export const EndShiftModal: React.FC<Props> = ({ visible, onClose, onConfirm, tu
         </View>
         <View style={styles.datoCol}>
           <Text style={[styles.datoLabel, { color: theme.textSecondary }]}>HORÓM. INICIAL:</Text>
-          <Text style={[styles.datoValue, { color: theme.text }]}>{turno.horometroInicial} hrs</Text>
+          <Text style={[styles.datoValue, { color: theme.text }]}>{formatearHorometro(turno.horometroInicial)} hrs</Text>
         </View>
         <View style={styles.datoCol}>
           <Text style={[styles.datoLabel, { color: theme.textSecondary }]}>ÁREA:</Text>
@@ -253,7 +239,7 @@ export const EndShiftModal: React.FC<Props> = ({ visible, onClose, onConfirm, tu
             value={horometro}
             onChangeText={handleHorometroChange}
             keyboardType="decimal-pad"
-            placeholder="0.0"
+            placeholder="0,0"
             placeholderTextColor={theme.textTertiary}
           />
           <Text style={{ color: theme.textSecondary, fontSize: 18, fontWeight: '700' }}>hrs</Text>
