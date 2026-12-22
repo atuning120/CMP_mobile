@@ -49,3 +49,6 @@ graphify-out/
 # generated files
 *.apk
 *.aab
+
+# Claude Code: configuración local, no se sube al repositorio
+.claude/
